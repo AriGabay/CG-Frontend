@@ -229,6 +229,9 @@ const useStyles = makeStyles({
 
 const EMPTY_ORDER = { sizeToOrder: null, product: null, priceToShow: null };
 
+const NO_QTY_MESSAGE = 'לא נבחרה כמות';
+const QTY_HINT_ID = 'gb-qty-hint';
+
 function menuTypeOf(product, fallback) {
   if (fallback) return fallback;
   if (product?.isMenuWeekend) return 'weekend';
@@ -249,6 +252,7 @@ export const ProductPreview = () => {
   const [productOrder, setProductOrder] = useState(EMPTY_ORDER);
   const [loadError, setLoadError] = useState(false);
   const [quickAdd, setQuickAdd] = useState(null);
+  const [alertMsg, setAlertMsg] = useState('');
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -304,7 +308,10 @@ export const ProductPreview = () => {
 
   const addToCart = () => {
     if (!productOrder?.sizeToOrder) {
-      eventBus.dispatch('error', { message: 'לא נבחרה כמות' });
+      eventBus.dispatch('error', { message: NO_QTY_MESSAGE });
+      // Clear first so a repeated click is announced again.
+      setAlertMsg('');
+      setTimeout(() => setAlertMsg(NO_QTY_MESSAGE), 50);
       return;
     }
     // cartService.addToCart deletes keys off the product it is handed, so it
@@ -418,18 +425,21 @@ export const ProductPreview = () => {
                     <PriceForUnit
                       productOrder={productOrder}
                       setProductOrder={setProductOrder}
+                      hintId={QTY_HINT_ID}
                     />
                   )}
                   {priceType === 'box' && (
                     <PriceForBox
                       product={product}
                       setProductOrder={setProductOrder}
+                      hintId={QTY_HINT_ID}
                     />
                   )}
                   {priceType === 'weight' && (
                     <PriceForWeight
                       product={product}
                       setProductOrder={setProductOrder}
+                      hintId={QTY_HINT_ID}
                     />
                   )}
                 </>
@@ -453,9 +463,13 @@ export const ProductPreview = () => {
               className={classes.cta}
               onClick={addToCart}
               disabled={!canAdd}
+              aria-describedby={info.available ? QTY_HINT_ID : undefined}
             >
               הוסף לעגלת הקניות
             </button>
+            <div role="alert" className="gb-sr-only">
+              {alertMsg}
+            </div>
             {!inStock && (
               <div className={classes.ctaNote}>
                 המוצר אזל מהמלאי כרגע ולא ניתן להזמינו.

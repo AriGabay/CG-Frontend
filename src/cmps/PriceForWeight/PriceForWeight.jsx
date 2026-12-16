@@ -116,7 +116,7 @@ const useStyles = makeStyles({
 /**
  * Sold by weight: SizePrices[0].amount is the price per 100 grams.
  */
-export const PriceForWeight = ({ product, setProductOrder }) => {
+export const PriceForWeight = ({ product, setProductOrder, hintId }) => {
   const classes = useStyles();
   const [priceToShow, setPriceToShow] = useState(0);
   const [weightInput, setWeightInput] = useState(0);
@@ -176,7 +176,7 @@ export const PriceForWeight = ({ product, setProductOrder }) => {
       <div className={classes.hint}>
         לשינוי הכמות יש להשתמש בכפתורי הפלוס והמינוס, בכפולות של {step} גרם
       </div>
-      <div className={classes.totalRow}>
+      <div className={classes.totalRow} id={hintId} aria-live="polite">
         {Number(priceToShow) ? (
           <>
             <span className={classes.totalLabel}>{'סה"כ'}</span>

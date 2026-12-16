@@ -104,7 +104,7 @@ const useStyles = makeStyles({
  * Discrete box sizes: every SizePrice is its own option and the shopper pays
  * that option's `amount`. Sizes are millilitres for סלטים, grams elsewhere.
  */
-export const PriceForBox = ({ product, setProductOrder }) => {
+export const PriceForBox = ({ product, setProductOrder, hintId }) => {
   const classes = useStyles();
   const [selectedKey, setSelectedKey] = useState(null);
   const [priceToShow, setPriceToShow] = useState(0);
@@ -172,7 +172,7 @@ export const PriceForBox = ({ product, setProductOrder }) => {
           );
         })}
       </div>
-      <div className={classes.totalRow}>
+      <div className={classes.totalRow} id={hintId} aria-live="polite">
         {priceToShow ? (
           <>
             <span className={classes.totalLabel}>{'סה"כ'}</span>
