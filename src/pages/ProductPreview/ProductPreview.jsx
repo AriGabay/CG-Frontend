@@ -1,7 +1,6 @@
-import React, { Fragment, useEffect, useMemo, useRef, useState } from 'react';
+import React, { Fragment, useEffect, useMemo, useState } from 'react';
 import { useParams, useHistory, Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet';
-import { VisuallyHidden } from '@reach/visually-hidden';
 import { useSelector, useDispatch } from 'react-redux';
 import CircularProgress from '@mui/material/CircularProgress';
 import { makeStyles } from '@mui/styles';
@@ -253,18 +252,10 @@ export const ProductPreview = () => {
   const [productOrder, setProductOrder] = useState(EMPTY_ORDER);
   const [loadError, setLoadError] = useState(false);
   const [quickAdd, setQuickAdd] = useState(null);
-  const [alertMsg, setAlertMsg] = useState('');
-  const alertTimer = useRef(null);
-
-  useEffect(() => () => clearTimeout(alertTimer.current), []);
-
   useEffect(() => {
     window.scrollTo(0, 0);
     setProductOrder(EMPTY_ORDER);
     setLoadError(false);
-    // A new product starts with no pending quantity error to announce.
-    clearTimeout(alertTimer.current);
-    setAlertMsg('');
     const isLoaded =
       !!Object.keys(product || {}).length &&
       String(productId) === String(product.id);
@@ -316,10 +307,6 @@ export const ProductPreview = () => {
   const addToCart = () => {
     if (!productOrder?.sizeToOrder) {
       eventBus.dispatch('error', { message: NO_QTY_MESSAGE });
-      // Clear first so a repeated click is announced again.
-      setAlertMsg('');
-      clearTimeout(alertTimer.current);
-      alertTimer.current = setTimeout(() => setAlertMsg(NO_QTY_MESSAGE), 50);
       return;
     }
     // cartService.addToCart deletes keys off the product it is handed, so it
@@ -475,7 +462,6 @@ export const ProductPreview = () => {
             >
               הוסף לעגלת הקניות
             </button>
-            <VisuallyHidden role="alert">{alertMsg}</VisuallyHidden>
             {!inStock && (
               <div className={classes.ctaNote}>
                 המוצר אזל מהמלאי כרגע ולא ניתן להזמינו.
