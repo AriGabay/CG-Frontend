@@ -262,6 +262,9 @@ export const ProductPreview = () => {
     window.scrollTo(0, 0);
     setProductOrder(EMPTY_ORDER);
     setLoadError(false);
+    // A new product starts with no pending quantity error to announce.
+    clearTimeout(alertTimer.current);
+    setAlertMsg('');
     const isLoaded =
       !!Object.keys(product || {}).length &&
       String(productId) === String(product.id);

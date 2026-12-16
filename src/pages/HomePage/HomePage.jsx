@@ -964,7 +964,6 @@ export const HomePage = () => {
               aria-label={
                 heroMotion.paused ? 'הפעלת האנימציה' : 'עצירת האנימציה'
               }
-              aria-pressed={heroMotion.paused}
               onClick={heroMotion.toggle}
             >
               <svg

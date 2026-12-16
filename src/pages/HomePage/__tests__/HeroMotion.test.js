@@ -56,7 +56,8 @@ describe('hero motion control', () => {
   it('starts playing with a pause button', async () => {
     const { container } = renderHome();
     const btn = screen.getByRole('button', { name: 'עצירת האנימציה' });
-    expect(btn.getAttribute('aria-pressed')).toBe('false');
+    // The name carries the state, so aria-pressed would contradict it.
+    expect(btn.hasAttribute('aria-pressed')).toBe(false);
     expect(btn.getAttribute('type')).toBe('button');
     expect(isPaused(heroOf(container))).toBe(false);
   });
@@ -72,7 +73,7 @@ describe('hero motion control', () => {
     });
     expect(isPaused(heroOf(container))).toBe(true);
     const btn = screen.getByRole('button', { name: 'הפעלת האנימציה' });
-    expect(btn.getAttribute('aria-pressed')).toBe('true');
+    expect(btn.hasAttribute('aria-pressed')).toBe(false);
   });
 
   it('resumes on click and does not auto-pause again', () => {
