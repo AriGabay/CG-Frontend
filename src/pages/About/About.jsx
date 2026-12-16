@@ -108,7 +108,7 @@ export const About = () => {
   return (
     <Fragment>
       <Helmet>
-        <title>Catering Gabay - About</title>
+        <title>קייטרינג גבאי - אודות</title>
         <meta name="about" content="about" />
         <meta name="robots" content="all" />
       </Helmet>

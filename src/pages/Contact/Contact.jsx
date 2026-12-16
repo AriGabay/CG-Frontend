@@ -123,7 +123,7 @@ export const Contact = () => {
   return (
     <Fragment>
       <Helmet>
-        <title>Catering Gabay - Contact</title>
+        <title>קייטרינג גבאי - צור קשר</title>
         <meta name="contact" content="contact" />
         <meta name="robots" content="all" />
       </Helmet>

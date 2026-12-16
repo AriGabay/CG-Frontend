@@ -86,7 +86,7 @@ export const NotFound = () => {
   return (
     <Fragment>
       <Helmet>
-        <title>Catering Gabay - 404 Not Found</title>
+        <title>קייטרינג גבאי - העמוד לא נמצא</title>
         <meta name="notFound" content="notFound" />
         <meta name="robots" content="noindex" />
       </Helmet>

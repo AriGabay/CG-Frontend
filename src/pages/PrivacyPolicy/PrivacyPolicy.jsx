@@ -249,6 +249,7 @@ export const PrivacyPolicy = () => {
                 rel="noopener noreferrer"
               >
                 policies.google.com/privacy
+                <span className="gb-sr-only"> (נפתח בחלון חדש)</span>
               </a>
               .
             </p>

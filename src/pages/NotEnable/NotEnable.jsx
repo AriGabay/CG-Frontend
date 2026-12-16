@@ -87,7 +87,7 @@ export const NotEnable = () => {
   return (
     <Fragment>
       <Helmet>
-        <title>Catering Gabay - Menu Not Available</title>
+        <title>קייטרינג גבאי - התפריט אינו זמין</title>
         <meta name="menuNotAvailable" content="menuNotAvailable" />
         <meta name="robots" content="noindex" />
       </Helmet>

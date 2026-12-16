@@ -306,7 +306,7 @@ export const CheckoutOrder = () => {
   return (
     <Fragment>
       <Helmet>
-        <title>Catering Gabay - Checkout</title>
+        <title>קייטרינג גבאי - סיום הזמנה</title>
         <meta name="robots" content="noindex" />
       </Helmet>
 
