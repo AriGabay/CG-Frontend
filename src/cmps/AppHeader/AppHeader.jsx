@@ -119,11 +119,19 @@ const useStyles = makeStyles({
     },
   },
   navLinks: {
+    marginInlineStart: 8,
+  },
+  navList: {
     display: 'flex',
     gap: 26,
     fontWeight: 600,
     fontSize: 16,
-    marginInlineStart: 8,
+    listStyle: 'none',
+    margin: 0,
+    padding: 0,
+    // Keep each link a flex item, as it was before the list wrapper, so its
+    // vertical padding (and the active underline) sizes exactly as before.
+    '& > li': { display: 'flex' },
   },
   navLink: {
     position: 'relative',
@@ -528,17 +536,20 @@ export const AppHeader = () => {
           </Link>
 
           <nav className={`gb-navlinks ${classes.navLinks}`} aria-label="ניווט ראשי">
-            {NAV_LINKS.map((link) => (
-              <NavLink
-                key={link.to}
-                to={link.to}
-                exact={link.exact}
-                className={classes.navLink}
-                activeClassName={classes.navLinkActive}
-              >
-                {link.label}
-              </NavLink>
-            ))}
+            <ul className={classes.navList}>
+              {NAV_LINKS.map((link) => (
+                <li key={link.to}>
+                  <NavLink
+                    to={link.to}
+                    exact={link.exact}
+                    className={classes.navLink}
+                    activeClassName={classes.navLinkActive}
+                  >
+                    {link.label}
+                  </NavLink>
+                </li>
+              ))}
+            </ul>
           </nav>
 
           <form
@@ -574,7 +585,7 @@ export const AppHeader = () => {
             type="button"
             className={classes.cartBtn}
             onClick={openCart}
-            aria-haspopup="true"
+            aria-haspopup="dialog"
             aria-expanded={Boolean(anchorEl)}
             aria-label={
               cartCount
