@@ -230,7 +230,7 @@ const DialogTitle = withStyles(styles)((props) => {
       <Typography variant="h6">{children}</Typography>
       {onClose ? (
         <IconButton
-          aria-label="close"
+          aria-label="סגירת התקנון"
           className={classes.closeButton}
           onClick={onClose}
         >
@@ -362,6 +362,7 @@ export const UserDetailsForm = ({ checkOutTotal }) => {
         <div>
           <Controls.Input
             name="firstName"
+            autoComplete="given-name"
             label="שם פרטי"
             value={values.firstName}
             onChange={handleInputChange}
@@ -373,6 +374,7 @@ export const UserDetailsForm = ({ checkOutTotal }) => {
         <div>
           <Controls.Input
             name="lastName"
+            autoComplete="family-name"
             label="שם משפחה"
             value={values.lastName}
             onChange={handleInputChange}
@@ -385,6 +387,7 @@ export const UserDetailsForm = ({ checkOutTotal }) => {
           <Controls.Input
             label="Email"
             name="email"
+            autoComplete="email"
             value={values.email}
             onChange={handleInputChange}
             error={errors.email}
@@ -396,6 +399,7 @@ export const UserDetailsForm = ({ checkOutTotal }) => {
           <Controls.Input
             label="פלאפון"
             name="mobile"
+            autoComplete="tel"
             value={values.mobile}
             onChange={handleInputChange}
             error={errors.mobile}
@@ -407,6 +411,7 @@ export const UserDetailsForm = ({ checkOutTotal }) => {
           <Controls.Input
             label="פלאפון נוסף"
             name="mobileTow"
+            autoComplete="tel"
             value={values.mobileTow}
             onChange={handleInputChange}
             error={errors.mobileTow}
@@ -419,6 +424,7 @@ export const UserDetailsForm = ({ checkOutTotal }) => {
             label="עיר מגורים"
             required={true}
             name="city"
+            autoComplete="address-level2"
             value={values.city}
             error={errors.city}
             withStyle={true}
@@ -432,6 +438,7 @@ export const UserDetailsForm = ({ checkOutTotal }) => {
             error={errors.street}
             withStyle={true}
             name="street"
+            autoComplete="street-address"
             value={values.street}
             onChange={handleInputChange}
           />
@@ -443,6 +450,7 @@ export const UserDetailsForm = ({ checkOutTotal }) => {
             error={errors.idPersonal}
             withStyle={true}
             name="idPersonal"
+            autoComplete="off"
             value={values.idPersonal}
             onChange={handleInputChange}
           />

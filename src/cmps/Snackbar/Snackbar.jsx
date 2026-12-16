@@ -108,7 +108,7 @@ export default function SimpleSnackbar() {
     <React.Fragment>
       <IconButton
         size="small"
-        aria-label="close"
+        aria-label="סגירת ההודעה"
         color="inherit"
         onClick={handleClose}
       >
