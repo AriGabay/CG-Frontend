@@ -494,26 +494,28 @@ export const Menu = ({ menuType }) => {
 
       {!loading &&
         !error &&
-        groups.map((group, index) => (
-          <section
-            key={group.id}
-            aria-labelledby={`menu-cat-${group.id}`}
-          >
-            <h2
-              id={`menu-cat-${group.id}`}
-              className={`${classes.catTitle} ${
-                index === 0 ? classes.catTitleFirst : ''
-              }`}
-            >
-              {group.label}
-            </h2>
-            <div className="gb-grid4">
-              {group.cards.map((vm) => (
-                <ProductCard key={vm.id} vm={vm} showCat />
-              ))}
-            </div>
-          </section>
-        ))}
+        groups.map((group, index) => {
+          const headingId = `menu-cat-${group.id}`;
+          return (
+            <section key={group.id} aria-labelledby={headingId}>
+              <h2
+                id={headingId}
+                className={
+                  index === 0
+                    ? `${classes.catTitle} ${classes.catTitleFirst}`
+                    : classes.catTitle
+                }
+              >
+                {group.label}
+              </h2>
+              <div className="gb-grid4">
+                {group.cards.map((vm) => (
+                  <ProductCard key={vm.id} vm={vm} showCat />
+                ))}
+              </div>
+            </section>
+          );
+        })}
 
       {!loading && !error && cardCount === 0 && (
         <div className={classes.state}>

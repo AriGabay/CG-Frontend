@@ -113,7 +113,7 @@ describe('ProductPreview add-to-cart announcements', () => {
       jest.runAllTimers();
     });
     expect(screen.getByRole('alert')).toHaveTextContent('לא נבחרה כמות');
-    expect(screen.getByRole('alert')).toHaveClass('gb-sr-only');
+    expect(screen.getByRole('alert')).toHaveStyle({ position: 'absolute' });
     expect(spy).toHaveBeenCalledWith('error', { message: 'לא נבחרה כמות' });
     // repeat click clears first, then sets again
     fireEvent.click(btn);

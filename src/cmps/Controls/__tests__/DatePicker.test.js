@@ -24,7 +24,6 @@ for (let d = 1; d <= 28; d++) if (dow(d) === 5) fridays.push(d);
 const nonFriday = [1, 2, 3, 4, 5, 6, 7].find((d) => dow(d) !== 5);
 const tuesday = [1, 2, 3, 4, 5, 6, 7].find((d) => dow(d) === 2);
 const wednesday = tuesday + 1;
-const OCTOBER = MONTH;
 
 const openCalendar = async (exceptions) => {
   getExceptions.mockResolvedValue(exceptions);
@@ -32,7 +31,7 @@ const openCalendar = async (exceptions) => {
     <DatePicker
       name="pickUpDate"
       label="תאריך איסוף"
-      value={OCTOBER}
+      value={MONTH}
       onChange={() => {}}
     />
   );
@@ -69,7 +68,7 @@ test('the open button is its own button with a Hebrew name; wrapper is not a but
     <DatePicker
       name="pickUpDate"
       label="תאריך איסוף"
-      value={OCTOBER}
+      value={MONTH}
       onChange={() => {}}
     />
   );

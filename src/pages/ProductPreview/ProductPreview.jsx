@@ -1,6 +1,7 @@
-import React, { Fragment, useEffect, useMemo, useState } from 'react';
+import React, { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { useParams, useHistory, Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet';
+import { VisuallyHidden } from '@reach/visually-hidden';
 import { useSelector, useDispatch } from 'react-redux';
 import CircularProgress from '@mui/material/CircularProgress';
 import { makeStyles } from '@mui/styles';
@@ -253,6 +254,9 @@ export const ProductPreview = () => {
   const [loadError, setLoadError] = useState(false);
   const [quickAdd, setQuickAdd] = useState(null);
   const [alertMsg, setAlertMsg] = useState('');
+  const alertTimer = useRef(null);
+
+  useEffect(() => () => clearTimeout(alertTimer.current), []);
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -311,7 +315,8 @@ export const ProductPreview = () => {
       eventBus.dispatch('error', { message: NO_QTY_MESSAGE });
       // Clear first so a repeated click is announced again.
       setAlertMsg('');
-      setTimeout(() => setAlertMsg(NO_QTY_MESSAGE), 50);
+      clearTimeout(alertTimer.current);
+      alertTimer.current = setTimeout(() => setAlertMsg(NO_QTY_MESSAGE), 50);
       return;
     }
     // cartService.addToCart deletes keys off the product it is handed, so it
@@ -467,9 +472,7 @@ export const ProductPreview = () => {
             >
               הוסף לעגלת הקניות
             </button>
-            <div role="alert" className="gb-sr-only">
-              {alertMsg}
-            </div>
+            <VisuallyHidden role="alert">{alertMsg}</VisuallyHidden>
             {!inStock && (
               <div className={classes.ctaNote}>
                 המוצר אזל מהמלאי כרגע ולא ניתן להזמינו.

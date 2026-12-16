@@ -266,19 +266,6 @@ a:hover {
   }
 }
 
-/* Visually hidden, still read by screen readers. */
-.gb-sr-only {
-  position: absolute !important;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  padding: 0;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
-}
-
 /* Skip link: off-screen until keyboard focus, then top-right over the sticky
    header (z-index 50). Colours mirror designTokens: greenDeep / white. */
 .gb-skip-link {

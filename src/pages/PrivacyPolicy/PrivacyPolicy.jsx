@@ -1,6 +1,7 @@
 import React from 'react';
 import { makeStyles } from '@mui/styles';
 import { Helmet } from 'react-helmet';
+import { VisuallyHidden } from '@reach/visually-hidden';
 import { BUSINESS } from '../../cmps/AppHeader/AppHeader';
 import { colors, fonts, radii, shadows } from '../../styles/designTokens';
 
@@ -249,7 +250,7 @@ export const PrivacyPolicy = () => {
                 rel="noopener noreferrer"
               >
                 policies.google.com/privacy
-                <span className="gb-sr-only"> (נפתח בחלון חדש)</span>
+                <VisuallyHidden> (נפתח בחלון חדש)</VisuallyHidden>
               </a>
               .
             </p>
