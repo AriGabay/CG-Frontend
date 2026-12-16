@@ -94,7 +94,9 @@ const useStyles = makeStyles({
     position: 'relative',
     color: colors.greenLink,
     fontWeight: 700,
-    textDecoration: 'none',
+    // Colour alone does not set a link apart from body text (WCAG 1.4.1).
+    textDecoration: 'underline',
+    textUnderlineOffset: 3,
     borderRadius: 4,
     overflowWrap: 'anywhere',
     '&:hover': { color: colors.greenDark, textDecoration: 'underline' },
@@ -140,7 +142,7 @@ export const AccessibilityAnnouncement = () => {
   return (
     <>
       <Helmet>
-        <title>Catering Gabay - Accessibility Announcement</title>
+        <title>קייטרינג גבאי - הצהרת נגישות</title>
         <meta
           name="accessibility-announcement"
           content="AccessibilityAnnouncement"
@@ -176,7 +178,7 @@ export const AccessibilityAnnouncement = () => {
             >{`באתר אינטרנט זה בוצעו התאמות נגישות בהתאם להמלצות התקן הישראלי (ת"י 5568) ולנגישות תכנים באינטרנט ברמת AA בשילוב המלצות מסמך WCAG2.0 שפורסם באמצעות הארגון הבינלאומי W3C העוסק בתקינה ברשת האינטרנט.`}</p>
             <p
               className={classes.prose}
-            >{`ההתאמות שבוצעו באתר נבדקו באמצעות הדפדפנים הנפוצים ביותר: גוגל כרום ואינטרנט אקספלורר (EDGE). לשם קבלת חווית גלישה נעימה ומיטבית עם תוכנה להקראת מסך אנו ממליצים להשתמש בתוכנת NVDA  בגרסה העדכנית ביותר.`}</p>
+            >{`ההתאמות שבוצעו באתר נבדקו באמצעות הדפדפנים הנפוצים ביותר: גוגל כרום ומיקרוסופט אדג'. לשם קבלת חווית גלישה נעימה ומיטבית עם תוכנה להקראת מסך אנו ממליצים להשתמש בתוכנת NVDA  בגרסה העדכנית ביותר.`}</p>
 
             <p className={classes.prose}>
               לצורך הנגשת האתר לאנשים עם מוגבלות בוצעו מספר רב של פעולות,
@@ -184,6 +186,14 @@ export const AccessibilityAnnouncement = () => {
             </p>
             <ul className={classes.list}>
               <li>התאמת האתר לניווט קל ונוח באמצעות המקלדת.</li>
+              <li>
+                קישור &quot;דלג לתוכן&quot; בראש כל עמוד, המופיע בעת ניווט
+                במקלדת.
+              </li>
+              <li>
+                אפשרות לעצור ולהפעיל מחדש את האנימציה בעמוד הבית, והאנימציה נעצרת
+                מעצמה לאחר 5 שניות.
+              </li>
               <li>
                 שימוש מסגרת ברורה ובולטת בעת קבלת פוקוס כאשר המשתמש מנווט באתר
                 באמצעות המקלדת.
@@ -213,6 +223,11 @@ export const AccessibilityAnnouncement = () => {
                 שימוש בפקודת aria label להתאמת המידע המופיע באתר לתוכנה להקראת
                 מסך.
               </li>
+              <li>תוויות בעברית לכל הרכיבים האינטראקטיביים, כולל בורר התאריכים.</li>
+              <li>הכרזה על מעבר בין עמודים והעברת המיקוד לכותרת העמוד החדש.</li>
+              <li>הכרזה על הודעות שגיאה ועדכוני סכום בעת בחירת כמות.</li>
+              <li>שדות הטופס בעמוד סיום ההזמנה תומכים במילוי אוטומטי.</li>
+              <li>תפריטי החגים המוצגים כתמונה זמינים גם כטקסט לקוראי מסך.</li>
             </ul>
 
             <p className={classes.prose}>
@@ -278,8 +293,6 @@ export const AccessibilityAnnouncement = () => {
                 דואר אלקטרוני:{' '}
                 <a
                   className={classes.link}
-                  target="_blank"
-                  rel="noreferrer"
                   href="mailto:eyal@e-g.co.il"
                 >
                   eyal@e-g.co.il
@@ -289,7 +302,7 @@ export const AccessibilityAnnouncement = () => {
 
             <div className={classes.meta}>
               <p className={classes.metaLine}>
-                הצהרת הנגישות עודכנה בתאריך 21.08.2023
+                הצהרת הנגישות עודכנה בתאריך 17.12.2026
               </p>
               <p
                 className={classes.metaLine}

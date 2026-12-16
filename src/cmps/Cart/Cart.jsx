@@ -17,6 +17,22 @@ import { colors, fonts, radii } from '../../styles/designTokens';
  * MUI renders these children straight into its MenuList <ul> and an extra <div>
  * there would be invalid markup.
  */
+const CART_TITLE_ID = 'gb-cart-title';
+
+const PAPER_PROPS = {
+  role: 'dialog',
+  'aria-modal': true,
+  'aria-labelledby': CART_TITLE_ID,
+};
+
+const MENU_LIST_PROPS = {
+  role: 'presentation',
+  // Replaces MUI Menu's handler, which closes the menu on every Tab and
+  // would make the buttons inside the cart unreachable by keyboard.
+  // Escape is still handled by the Popover's modal.
+  onKeyDown: () => {},
+};
+
 const useStyles = makeStyles(() => ({
   paper: {
     top: '80px!important',
@@ -65,6 +81,8 @@ const useStyles = makeStyles(() => ({
   title: {
     fontFamily: fonts.display,
     fontSize: 20,
+    fontWeight: 'inherit',
+    margin: 0,
     color: colors.text,
   },
   item: {
@@ -194,9 +212,13 @@ export const Cart = ({
       keepMounted
       open={Boolean(anchorEl)}
       onClose={handleClose}
+      PaperProps={PAPER_PROPS}
+      MenuListProps={MENU_LIST_PROPS}
     >
       <li role="presentation" className={classes.header}>
-        <span className={classes.title}>העגלה</span>
+        <h2 id={CART_TITLE_ID} className={classes.title}>
+          העגלה
+        </h2>
         <IconButton aria-label="סגירת העגלה" onClick={handleClose} size="small">
           <CloseOutlined />
         </IconButton>

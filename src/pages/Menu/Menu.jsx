@@ -21,6 +21,7 @@ import {
   toCardVM,
 } from '../../services/viewModel.service';
 import { colors, fonts, layout, radii } from '../../styles/designTokens';
+import { groupByCategory } from './groupByCategory';
 
 // Display order of the seasonal menus in the tab strip.
 const MENU_ORDER = ['weekend', 'tishray', 'pesach'];
@@ -71,6 +72,20 @@ const useStyles = makeStyles({
     '@media (max-width: 640px)': {
       fontSize: 30,
     },
+  },
+  catTitle: {
+    fontFamily: fonts.display,
+    fontSize: 26,
+    fontWeight: 400,
+    lineHeight: 1.2,
+    margin: '28px 0 14px',
+    color: colors.text,
+    '@media (max-width: 640px)': {
+      fontSize: 22,
+    },
+  },
+  catTitleFirst: {
+    marginTop: 8,
   },
   tabs: {
     display: 'flex',
@@ -347,13 +362,17 @@ export const Menu = ({ menuType }) => {
     setQuickAddProduct(product);
   }, []);
 
-  const cards = useMemo(
+  const groups = useMemo(
     () =>
-      visible.map((product) =>
-        toCardVM(product, { onOpen: handleOpen, onAdd: handleAdd })
-      ),
-    [visible, handleOpen, handleAdd]
+      groupByCategory(visible, categories).map((group) => ({
+        ...group,
+        cards: group.products.map((product) =>
+          toCardVM(product, { onOpen: handleOpen, onAdd: handleAdd })
+        ),
+      })),
+    [visible, categories, handleOpen, handleAdd]
   );
+  const cardCount = visible.length;
 
   const enabledMenus = useMemo(
     () => MENU_ORDER.filter((type) => !!menuEnables[type]),
@@ -473,15 +492,32 @@ export const Menu = ({ menuType }) => {
         </div>
       )}
 
-      {!loading && !error && cards.length > 0 && (
-        <div className="gb-grid4">
-          {cards.map((vm) => (
-            <ProductCard key={vm.id} vm={vm} showCat />
-          ))}
-        </div>
-      )}
+      {!loading &&
+        !error &&
+        groups.map((group, index) => {
+          const headingId = `menu-cat-${group.id}`;
+          return (
+            <section key={group.id} aria-labelledby={headingId}>
+              <h2
+                id={headingId}
+                className={
+                  index === 0
+                    ? `${classes.catTitle} ${classes.catTitleFirst}`
+                    : classes.catTitle
+                }
+              >
+                {group.label}
+              </h2>
+              <div className="gb-grid4">
+                {group.cards.map((vm) => (
+                  <ProductCard key={vm.id} vm={vm} showCat />
+                ))}
+              </div>
+            </section>
+          );
+        })}
 
-      {!loading && !error && cards.length === 0 && (
+      {!loading && !error && cardCount === 0 && (
         <div className={classes.state}>
           <div className={classes.stateIcon} aria-hidden="true">
             🔍

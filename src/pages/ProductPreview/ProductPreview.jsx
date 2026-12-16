@@ -174,6 +174,9 @@ const useStyles = makeStyles({
   phone: {
     color: colors.greenLink,
     fontWeight: 800,
+    // Colour alone does not set a link apart from body text (WCAG 1.4.1).
+    textDecoration: 'underline',
+    textUnderlineOffset: 3,
   },
   cta: {
     width: '100%',
@@ -229,6 +232,9 @@ const useStyles = makeStyles({
 
 const EMPTY_ORDER = { sizeToOrder: null, product: null, priceToShow: null };
 
+const NO_QTY_MESSAGE = 'לא נבחרה כמות';
+const QTY_HINT_ID = 'gb-qty-hint';
+
 function menuTypeOf(product, fallback) {
   if (fallback) return fallback;
   if (product?.isMenuWeekend) return 'weekend';
@@ -249,7 +255,6 @@ export const ProductPreview = () => {
   const [productOrder, setProductOrder] = useState(EMPTY_ORDER);
   const [loadError, setLoadError] = useState(false);
   const [quickAdd, setQuickAdd] = useState(null);
-
   useEffect(() => {
     window.scrollTo(0, 0);
     setProductOrder(EMPTY_ORDER);
@@ -304,7 +309,7 @@ export const ProductPreview = () => {
 
   const addToCart = () => {
     if (!productOrder?.sizeToOrder) {
-      eventBus.dispatch('error', { message: 'לא נבחרה כמות' });
+      eventBus.dispatch('error', { message: NO_QTY_MESSAGE });
       return;
     }
     // cartService.addToCart deletes keys off the product it is handed, so it
@@ -418,18 +423,21 @@ export const ProductPreview = () => {
                     <PriceForUnit
                       productOrder={productOrder}
                       setProductOrder={setProductOrder}
+                      hintId={QTY_HINT_ID}
                     />
                   )}
                   {priceType === 'box' && (
                     <PriceForBox
                       product={product}
                       setProductOrder={setProductOrder}
+                      hintId={QTY_HINT_ID}
                     />
                   )}
                   {priceType === 'weight' && (
                     <PriceForWeight
                       product={product}
                       setProductOrder={setProductOrder}
+                      hintId={QTY_HINT_ID}
                     />
                   )}
                 </>
@@ -453,6 +461,7 @@ export const ProductPreview = () => {
               className={classes.cta}
               onClick={addToCart}
               disabled={!canAdd}
+              aria-describedby={info.available ? QTY_HINT_ID : undefined}
             >
               הוסף לעגלת הקניות
             </button>

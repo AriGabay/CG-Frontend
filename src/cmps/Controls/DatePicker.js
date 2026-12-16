@@ -5,6 +5,7 @@ import { DatePicker as DatePickerMui } from '@mui/x-date-pickers/DatePicker';
 import { LocalizationProvider, PickersDay } from '@mui/x-date-pickers';
 import TextField from '@mui/material/TextField';
 import FormHelperText from '@mui/material/FormHelperText';
+import { heIL } from '@mui/x-date-pickers/locales';
 import he from 'date-fns/locale/he';
 import { makeStyles } from '@mui/styles';
 import { useOrderDateExceptions } from '../../hooks/useOrderDateExceptions';
@@ -39,7 +40,6 @@ export default function DatePicker(props) {
     return (
       <PickersDay
         {...other}
-        tabIndex={isSelected ? 1 : 0}
         selected={isSelected}
         focusRipple={true}
         outsideCurrentMonth={outsideCurrentMonth}
@@ -49,19 +49,21 @@ export default function DatePicker(props) {
   };
 
   return (
+    // Mouse-only shortcut: a click anywhere on the field opens the calendar.
+    // Keyboard and screen-reader users open it from MUI's own labelled button,
+    // so the wrapper stays out of the tab order and the accessibility tree.
+    // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions
     <div
       style={{ width: 'auto', maxWidth: '250px' }}
-      role="button"
-      tabIndex={0}
-      onKeyDown={(event) => {
-        event.stopPropagation();
-        if (event.key === 'Enter') {
-          setIsOpen(true);
-        }
-      }}
       onClick={() => setIsOpen(true)}
     >
-      <LocalizationProvider dateAdapter={AdapterDateFns} adapterLocale={he}>
+      <LocalizationProvider
+        dateAdapter={AdapterDateFns}
+        adapterLocale={he}
+        localeText={
+          heIL.components.MuiLocalizationProvider.defaultProps.localeText
+        }
+      >
         <DatePickerMui
           className={classes.root}
           variant="inline"

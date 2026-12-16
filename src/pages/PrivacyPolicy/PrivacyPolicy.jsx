@@ -1,6 +1,7 @@
 import React from 'react';
 import { makeStyles } from '@mui/styles';
 import { Helmet } from 'react-helmet';
+import { VisuallyHidden } from '@reach/visually-hidden';
 import { BUSINESS } from '../../cmps/AppHeader/AppHeader';
 import { colors, fonts, radii, shadows } from '../../styles/designTokens';
 
@@ -92,6 +93,8 @@ const useStyles = makeStyles({
   },
   link: {
     color: colors.greenLink,
+    // Colour alone does not set a link apart from body text (WCAG 1.4.1).
+    textDecoration: 'underline',
     textUnderlineOffset: 3,
   },
 });
@@ -249,6 +252,7 @@ export const PrivacyPolicy = () => {
                 rel="noopener noreferrer"
               >
                 policies.google.com/privacy
+                <VisuallyHidden> (נפתח בחלון חדש)</VisuallyHidden>
               </a>
               .
             </p>

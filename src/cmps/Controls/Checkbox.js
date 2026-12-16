@@ -27,7 +27,7 @@ export default function Checkbox(props) {
           }}
           htmlFor="id-label-checkbox"
         >
-          {'תקנון'}
+          {'קראתי ואני מאשר/ת את התקנון'}
         </label>
       )}
       <FormControlLabel

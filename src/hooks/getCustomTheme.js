@@ -64,6 +64,14 @@ const customTheme = createTheme({
         rounded: { borderRadius: radii.lg },
       },
     },
+    MuiDialog: {
+      defaultProps: {
+        // MUI 5 marks the paper role="dialog" but not modal, so screen readers
+        // could wander into the page behind every dialog. A Dialog that passes
+        // its own PaperProps replaces this object and must repeat it.
+        PaperProps: { 'aria-modal': true },
+      },
+    },
   },
   direction: 'rtl',
 });

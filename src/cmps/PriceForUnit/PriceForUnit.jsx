@@ -112,6 +112,9 @@ const useStyles = makeStyles({
   phone: {
     color: colors.greenLink,
     fontWeight: 800,
+    // Colour alone does not set a link apart from body text (WCAG 1.4.1).
+    textDecoration: 'underline',
+    textUnderlineOffset: 3,
   },
 });
 
@@ -119,7 +122,7 @@ const useStyles = makeStyles({
  * Sold by unit: SizePrices[0] means "`size` units cost `amount`", and the
  * order steps by `size`.
  */
-export const PriceForUnit = ({ productOrder, setProductOrder }) => {
+export const PriceForUnit = ({ productOrder, setProductOrder, hintId }) => {
   const classes = useStyles();
   let product = useSelector((state) => _.cloneDeep(state.product));
   if (!Object.keys(product).length) product = { ...productOrder };
@@ -185,7 +188,7 @@ export const PriceForUnit = ({ productOrder, setProductOrder }) => {
       <div className={classes.hint}>
         לשינוי הכמות יש להשתמש בכפתורי הפלוס והמינוס, בכפולות של {step} יחידות
       </div>
-      <div className={classes.totalRow}>
+      <div className={classes.totalRow} id={hintId} aria-live="polite">
         {Number(priceToShow) ? (
           <>
             <span className={classes.totalLabel}>{'סה"כ'}</span>

@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Helmet } from 'react-helmet';
 import { Link, useHistory } from 'react-router-dom';
 import { makeStyles } from '@mui/styles';
@@ -220,6 +220,54 @@ const useStyles = makeStyles({
     position: 'absolute',
     borderRadius: '50%',
     pointerEvents: 'none',
+  },
+  // Applied to the hero once its animation is stopped (auto-stop after 5s,
+  // the toggle, or prefers-reduced-motion). Pausing keeps the inline
+  // `animation` styles intact. The steam bars are plain white and only look
+  // faint because their keyframes fade them, so they are hidden rather than
+  // frozen.
+  paused: {
+    '& .gbAnim, & .gbAnim *': {
+      animationPlayState: 'paused !important',
+    },
+    '& $steam': { opacity: '0 !important' },
+  },
+  steam: {
+    '@media (prefers-reduced-motion: reduce)': {
+      opacity: '0 !important',
+    },
+  },
+  motionToggle: {
+    position: 'absolute',
+    bottom: 16,
+    right: 16,
+    zIndex: 4,
+    width: 36,
+    height: 36,
+    padding: 0,
+    display: 'inline-flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    background: 'rgba(255,255,255,.75)',
+    color: colors.text,
+    border: '1px solid rgba(67,49,42,.18)',
+    borderRadius: '50%',
+    cursor: 'pointer',
+    '&:hover': { background: '#fff' },
+    '&:focus-visible': {
+      outline: `3px solid ${colors.text}`,
+      outlineOffset: 3,
+    },
+    // 44x44 hit area around the 36px visual button.
+    '&::after': {
+      content: '""',
+      position: 'absolute',
+      top: '50%',
+      left: '50%',
+      transform: 'translate(-50%, -50%)',
+      width: 44,
+      height: 44,
+    },
   },
   tileInner: {
     position: 'relative',
@@ -502,6 +550,9 @@ const useStyles = makeStyles({
   // default, which every other control on this page overrides).
   phoneLink: {
     ...TAP_TARGET_44,
+    // Colour alone does not set a link apart from body text (WCAG 1.4.1).
+    textDecoration: 'underline',
+    textUnderlineOffset: 3,
     '&:focus-visible': {
       outline: `3px solid ${colors.greenDeep}`,
       outlineOffset: 3,
@@ -596,8 +647,59 @@ function pickKitchenGrid(weekendProducts, excludeIds, count = 8) {
   return picked.slice(0, count);
 }
 
+const AUTO_STOP_MS = 5000;
+const MOTION_KEY = 'gb-hero-motion';
+
+// localStorage can throw (private mode, blocked storage); never let it break the page.
+const readStoredPause = () => {
+  try {
+    return window.localStorage.getItem(MOTION_KEY) === 'paused';
+  } catch (e) {
+    return false;
+  }
+};
+const writeStoredPause = (paused) => {
+  try {
+    if (paused) window.localStorage.setItem(MOTION_KEY, 'paused');
+    else window.localStorage.removeItem(MOTION_KEY);
+  } catch (e) {
+    /* ignore */
+  }
+};
+
+const prefersReducedMotion = () =>
+  typeof window !== 'undefined' &&
+  typeof window.matchMedia === 'function' &&
+  window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/** Hero animation state: auto-stops after 5s, user can toggle (WCAG 2.2.2). */
+function useHeroMotion() {
+  const [reduced] = useState(prefersReducedMotion);
+  const [storedPause] = useState(() => !reduced && readStoredPause());
+  const [paused, setPaused] = useState(reduced || storedPause);
+  const timer = useRef(null);
+
+  useEffect(() => {
+    if (reduced || storedPause) return undefined;
+    timer.current = setTimeout(() => setPaused(true), AUTO_STOP_MS);
+    return () => clearTimeout(timer.current);
+  }, [reduced, storedPause]);
+
+  const toggle = useCallback(() => {
+    clearTimeout(timer.current);
+    setPaused((p) => {
+      // Only a user press is a remembered choice; the auto-stop is not.
+      writeStoredPause(!p);
+      return !p;
+    });
+  }, []);
+
+  return { reduced, paused, toggle };
+}
+
 export const HomePage = () => {
   const classes = useStyles();
+  const heroMotion = useHeroMotion();
   const history = useHistory();
   const { products, loading, error } = useCatalog();
 
@@ -751,7 +853,11 @@ export const HomePage = () => {
 
       {/* ------------------------------- hero ------------------------------- */}
       <section className={`${classes.heroSection} gbFade`}>
-        <div className={classes.hero}>
+        <div
+          className={`${classes.hero}${
+            heroMotion.paused ? ` ${classes.paused}` : ''
+          }`}
+        >
           <div
             className={`${classes.blob} gbAnim`}
             aria-hidden="true"
@@ -799,6 +905,7 @@ export const HomePage = () => {
               {tile.steam && (
                 <>
                   <div
+                    className={classes.steam}
                     style={{
                       position: 'absolute',
                       top: -26,
@@ -812,6 +919,7 @@ export const HomePage = () => {
                     }}
                   />
                   <div
+                    className={classes.steam}
                     style={{
                       position: 'absolute',
                       top: -26,
@@ -875,6 +983,31 @@ export const HomePage = () => {
               <li>📍 טבריה</li>
             </ul>
           </div>
+          {!heroMotion.reduced && (
+            <button
+              type="button"
+              className={classes.motionToggle}
+              aria-label={
+                heroMotion.paused ? 'הפעלת האנימציה' : 'עצירת האנימציה'
+              }
+              onClick={heroMotion.toggle}
+            >
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 14 14"
+                fill="currentColor"
+                aria-hidden="true"
+                focusable="false"
+              >
+                {heroMotion.paused ? (
+                  <path d="M3 1.5v11l9-5.5z" />
+                ) : (
+                  <path d="M2.5 1.5h3.2v11H2.5zM8.3 1.5h3.2v11H8.3z" />
+                )}
+              </svg>
+            </button>
+          )}
         </div>
       </section>
 
@@ -925,7 +1058,11 @@ export const HomePage = () => {
           <h2 id="home-featured" className={classes.h2}>
             מומלץ להתחיל מכאן
           </h2>
-          <Link to="/menu/weekend" className={classes.moreLink}>
+          <Link
+            to="/menu/weekend"
+            className={classes.moreLink}
+            aria-label="עוד מנות מתפריט סוף השבוע"
+          >
             עוד <span aria-hidden="true">←</span>
           </Link>
         </div>

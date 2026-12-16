@@ -96,6 +96,9 @@ const useStyles = makeStyles({
   pickupLink: {
     color: colors.greenDark,
     fontWeight: 700,
+    // Colour alone does not set a link apart from body text (WCAG 1.4.1).
+    textDecoration: 'underline',
+    textUnderlineOffset: 3,
     // The phone number sat in a 22.4px line box (14px / 1.6), under the 24px
     // floor. It stays `display: inline` on purpose: vertical padding on an
     // inline box is hit-tested but does not touch the line box, so the
@@ -306,7 +309,7 @@ export const CheckoutOrder = () => {
   return (
     <Fragment>
       <Helmet>
-        <title>Catering Gabay - Checkout</title>
+        <title>קייטרינג גבאי - סיום הזמנה</title>
         <meta name="robots" content="noindex" />
       </Helmet>
 

@@ -26,7 +26,11 @@ const GoogleMaps = ({
       }}
     >
       <GoogleMapReact
-        bootstrapURLKeys={{ key: process.env.REACT_APP_GOOGLE_MAPS_KEY }}
+        bootstrapURLKeys={{
+          key: process.env.REACT_APP_GOOGLE_MAPS_KEY,
+          language: 'he',
+          region: 'IL',
+        }}
         defaultCenter={{ lat: latitude, lng: longitude }}
         defaultZoom={16}
         yesIWantToUseGoogleMapApiInternals

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Grid from '@mui/material/Grid';
 import Controls from '../Controls/Controls';
 import { useForm, Form } from '../../hooks/useForm';
@@ -230,7 +230,7 @@ const DialogTitle = withStyles(styles)((props) => {
       <Typography variant="h6">{children}</Typography>
       {onClose ? (
         <IconButton
-          aria-label="close"
+          aria-label="סגירת התקנון"
           className={classes.closeButton}
           onClick={onClose}
         >
@@ -258,6 +258,10 @@ export const UserDetailsForm = ({ checkOutTotal }) => {
   const history = useHistory();
   const [terms, setTerms] = useState(false);
   const [open, setOpen] = useState(false);
+  // Bumped each time a submit is rejected by validation. The effect below keys
+  // on it so focus moves only after React has rendered the new errors.
+  const [failedSubmits, setFailedSubmits] = useState(0);
+  const formRef = useRef(null);
   const requiredInputStr = 'שדה חובה';
   const classes = useFormStyles();
   const { exceptions, loading: exceptionsLoading } = useOrderDateExceptions();
@@ -330,8 +334,30 @@ export const UserDetailsForm = ({ checkOutTotal }) => {
     });
   }, [exceptionsLoading, exceptions, setValues]);
 
+  // After a rejected submit, move focus to the first invalid field in DOM order
+  // so keyboard and screen-reader users land on the problem. Text inputs carry
+  // aria-invalid (MUI sets it from `error`); the radio group, date field and
+  // terms checkbox do not, so they are checked afterwards, in page order.
+  useEffect(() => {
+    const form = formRef.current;
+    if (!failedSubmits || !form) return;
+    const target =
+      form.querySelector('input[aria-invalid="true"]') ||
+      (errors.pickup &&
+        (form.querySelector('input[name="pickup"]:checked') ||
+          form.querySelector('input[name="pickup"]'))) ||
+      (errors.pickUpDate &&
+        (form.querySelector('input[name="pickUpDate"]') ||
+          form.querySelector('input[readonly]'))) ||
+      (!terms && form.querySelector('input[name="terms"]'));
+    if (target) target.focus();
+    // Only a new failed submit should move focus, not later error changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [failedSubmits]);
+
   const handleSubmit = (e) => {
     e.preventDefault();
+    formRef.current = e.target?.form || formRef.current;
     if (validate()) {
       values.pickUpDate = format(new Date(values.pickUpDate), 'dd/MM/yyyy');
       checkOutTotal(values).then((res) =>
@@ -344,6 +370,8 @@ export const UserDetailsForm = ({ checkOutTotal }) => {
       );
       resetForm();
       history.push('/');
+    } else {
+      setFailedSubmits((n) => n + 1);
     }
   };
 
@@ -362,6 +390,7 @@ export const UserDetailsForm = ({ checkOutTotal }) => {
         <div>
           <Controls.Input
             name="firstName"
+            autoComplete="given-name"
             label="שם פרטי"
             value={values.firstName}
             onChange={handleInputChange}
@@ -373,6 +402,7 @@ export const UserDetailsForm = ({ checkOutTotal }) => {
         <div>
           <Controls.Input
             name="lastName"
+            autoComplete="family-name"
             label="שם משפחה"
             value={values.lastName}
             onChange={handleInputChange}
@@ -385,6 +415,7 @@ export const UserDetailsForm = ({ checkOutTotal }) => {
           <Controls.Input
             label="Email"
             name="email"
+            autoComplete="email"
             value={values.email}
             onChange={handleInputChange}
             error={errors.email}
@@ -396,6 +427,7 @@ export const UserDetailsForm = ({ checkOutTotal }) => {
           <Controls.Input
             label="פלאפון"
             name="mobile"
+            autoComplete="tel"
             value={values.mobile}
             onChange={handleInputChange}
             error={errors.mobile}
@@ -407,6 +439,7 @@ export const UserDetailsForm = ({ checkOutTotal }) => {
           <Controls.Input
             label="פלאפון נוסף"
             name="mobileTow"
+            autoComplete="tel"
             value={values.mobileTow}
             onChange={handleInputChange}
             error={errors.mobileTow}
@@ -419,6 +452,7 @@ export const UserDetailsForm = ({ checkOutTotal }) => {
             label="עיר מגורים"
             required={true}
             name="city"
+            autoComplete="address-level2"
             value={values.city}
             error={errors.city}
             withStyle={true}
@@ -432,6 +466,7 @@ export const UserDetailsForm = ({ checkOutTotal }) => {
             error={errors.street}
             withStyle={true}
             name="street"
+            autoComplete="street-address"
             value={values.street}
             onChange={handleInputChange}
           />
@@ -443,6 +478,7 @@ export const UserDetailsForm = ({ checkOutTotal }) => {
             error={errors.idPersonal}
             withStyle={true}
             name="idPersonal"
+            autoComplete="off"
             value={values.idPersonal}
             onChange={handleInputChange}
           />
