@@ -550,6 +550,9 @@ const useStyles = makeStyles({
   // default, which every other control on this page overrides).
   phoneLink: {
     ...TAP_TARGET_44,
+    // Colour alone does not set a link apart from body text (WCAG 1.4.1).
+    textDecoration: 'underline',
+    textUnderlineOffset: 3,
     '&:focus-visible': {
       outline: `3px solid ${colors.greenDeep}`,
       outlineOffset: 3,
@@ -645,6 +648,24 @@ function pickKitchenGrid(weekendProducts, excludeIds, count = 8) {
 }
 
 const AUTO_STOP_MS = 5000;
+const MOTION_KEY = 'gb-hero-motion';
+
+// localStorage can throw (private mode, blocked storage); never let it break the page.
+const readStoredPause = () => {
+  try {
+    return window.localStorage.getItem(MOTION_KEY) === 'paused';
+  } catch (e) {
+    return false;
+  }
+};
+const writeStoredPause = (paused) => {
+  try {
+    if (paused) window.localStorage.setItem(MOTION_KEY, 'paused');
+    else window.localStorage.removeItem(MOTION_KEY);
+  } catch (e) {
+    /* ignore */
+  }
+};
 
 const prefersReducedMotion = () =>
   typeof window !== 'undefined' &&
@@ -654,18 +675,23 @@ const prefersReducedMotion = () =>
 /** Hero animation state: auto-stops after 5s, user can toggle (WCAG 2.2.2). */
 function useHeroMotion() {
   const [reduced] = useState(prefersReducedMotion);
-  const [paused, setPaused] = useState(reduced);
+  const [storedPause] = useState(() => !reduced && readStoredPause());
+  const [paused, setPaused] = useState(reduced || storedPause);
   const timer = useRef(null);
 
   useEffect(() => {
-    if (reduced) return undefined;
+    if (reduced || storedPause) return undefined;
     timer.current = setTimeout(() => setPaused(true), AUTO_STOP_MS);
     return () => clearTimeout(timer.current);
-  }, [reduced]);
+  }, [reduced, storedPause]);
 
   const toggle = useCallback(() => {
     clearTimeout(timer.current);
-    setPaused((p) => !p);
+    setPaused((p) => {
+      // Only a user press is a remembered choice; the auto-stop is not.
+      writeStoredPause(!p);
+      return !p;
+    });
   }, []);
 
   return { reduced, paused, toggle };
@@ -1032,7 +1058,11 @@ export const HomePage = () => {
           <h2 id="home-featured" className={classes.h2}>
             מומלץ להתחיל מכאן
           </h2>
-          <Link to="/menu/weekend" className={classes.moreLink}>
+          <Link
+            to="/menu/weekend"
+            className={classes.moreLink}
+            aria-label="עוד מנות מתפריט סוף השבוע"
+          >
             עוד <span aria-hidden="true">←</span>
           </Link>
         </div>

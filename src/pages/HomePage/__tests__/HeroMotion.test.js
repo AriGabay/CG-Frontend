@@ -44,6 +44,7 @@ const heroOf = (container) => container.querySelector('.gbAnim').parentElement;
 const isPaused = (hero) => /paused/.test(hero.className);
 
 beforeEach(() => {
+  window.localStorage.clear();
   jest.useFakeTimers();
   delete window.matchMedia;
 });
@@ -115,5 +116,37 @@ describe('hero motion control', () => {
     expect(
       screen.queryByRole('button', { name: /האנימציה/ })
     ).toBeNull();
+  });
+
+  it('starts paused when a pause was stored, offering play', () => {
+    window.localStorage.setItem('gb-hero-motion', 'paused');
+    const { container } = renderHome();
+    expect(isPaused(heroOf(container))).toBe(true);
+    expect(
+      screen.getByRole('button', { name: 'הפעלת האנימציה' })
+    ).toBeTruthy();
+  });
+
+  it('pressing pause stores the key', () => {
+    renderHome();
+    fireEvent.click(screen.getByRole('button', { name: 'עצירת האנימציה' }));
+    expect(window.localStorage.getItem('gb-hero-motion')).toBe('paused');
+  });
+
+  it('pressing play clears the key and behaves as usual', () => {
+    window.localStorage.setItem('gb-hero-motion', 'paused');
+    const { container } = renderHome();
+    fireEvent.click(screen.getByRole('button', { name: 'הפעלת האנימציה' }));
+    expect(window.localStorage.getItem('gb-hero-motion')).toBeNull();
+    expect(isPaused(heroOf(container))).toBe(false);
+  });
+
+  it('the auto-stop does not store the key', () => {
+    const { container } = renderHome();
+    act(() => {
+      jest.advanceTimersByTime(5000);
+    });
+    expect(isPaused(heroOf(container))).toBe(true);
+    expect(window.localStorage.getItem('gb-hero-motion')).toBeNull();
   });
 });
