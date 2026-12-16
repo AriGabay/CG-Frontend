@@ -172,7 +172,12 @@ export const TishrayMenu = () => {
           fullWidth
           aria-labelledby="tishray-menu-title"
         >
-          <DialogTitle id="tishray-menu-title" className={classes.title}>
+          {/* The page's only heading, so it is the h1 (it looks the same). */}
+          <DialogTitle
+            id="tishray-menu-title"
+            component="h1"
+            className={classes.title}
+          >
             תפריט חגי תשרי
           </DialogTitle>
           <div className={classes.note}>
@@ -185,8 +190,7 @@ export const TishrayMenu = () => {
             </div>
           </div>
           <DialogContent>
-            {/* The dialog title is an h2, so the menu's categories are h3. */}
-            <PdfMenuPages menu={MENU} headingLevel={3} />
+            <PdfMenuPages menu={MENU} headingLevel={2} />
           </DialogContent>
           <DialogActions>
             <button type="button" className={classes.btn} onClick={close}>
