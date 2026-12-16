@@ -94,7 +94,9 @@ const useStyles = makeStyles({
     position: 'relative',
     color: colors.greenLink,
     fontWeight: 700,
-    textDecoration: 'none',
+    // Colour alone does not set a link apart from body text (WCAG 1.4.1).
+    textDecoration: 'underline',
+    textUnderlineOffset: 3,
     borderRadius: 4,
     overflowWrap: 'anywhere',
     '&:hover': { color: colors.greenDark, textDecoration: 'underline' },
@@ -300,7 +302,7 @@ export const AccessibilityAnnouncement = () => {
 
             <div className={classes.meta}>
               <p className={classes.metaLine}>
-                הצהרת הנגישות עודכנה בתאריך 16.12.2026
+                הצהרת הנגישות עודכנה בתאריך 17.12.2026
               </p>
               <p
                 className={classes.metaLine}

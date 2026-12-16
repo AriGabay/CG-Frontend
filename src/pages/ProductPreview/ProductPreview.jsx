@@ -174,6 +174,9 @@ const useStyles = makeStyles({
   phone: {
     color: colors.greenLink,
     fontWeight: 800,
+    // Colour alone does not set a link apart from body text (WCAG 1.4.1).
+    textDecoration: 'underline',
+    textUnderlineOffset: 3,
   },
   cta: {
     width: '100%',

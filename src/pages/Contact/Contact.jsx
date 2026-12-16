@@ -71,7 +71,9 @@ const useStyles = makeStyles({
     position: 'relative',
     color: colors.greenLink,
     fontWeight: 700,
-    textDecoration: 'none',
+    // Colour alone does not set a link apart from body text (WCAG 1.4.1).
+    textDecoration: 'underline',
+    textUnderlineOffset: 3,
     borderRadius: 4,
     '&:hover': { color: colors.greenDark, textDecoration: 'underline' },
     '&:focus-visible': {

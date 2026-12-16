@@ -80,6 +80,12 @@ const useStyles = makeStyles({
       color: '#fff',
     },
   },
+  // Declared after `link` so its underline overrides link's textDecoration: none.
+  contactLink: {
+    // Colour alone does not set a link apart from body text (WCAG 1.4.1).
+    textDecoration: 'underline',
+    textUnderlineOffset: 3,
+  },
   detail: {
     color: '#BEAD98',
   },
@@ -169,7 +175,7 @@ export const Footer = () => {
           <ul className={classes.list}>
             <li>
               <a
-                className={classes.link}
+                className={`${classes.link} ${classes.contactLink}`}
                 href={BUSINESS.phoneHref}
                 aria-label={`חיוג לקייטרינג גבאי בטלפון ${BUSINESS.phoneDisplay}`}
               >
@@ -178,7 +184,7 @@ export const Footer = () => {
             </li>
             <li>
               <a
-                className={classes.link}
+                className={`${classes.link} ${classes.contactLink}`}
                 href={`mailto:${BUSINESS.email}`}
                 aria-label={`שליחת מייל לכתובת ${BUSINESS.email}`}
               >
