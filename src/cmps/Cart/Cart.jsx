@@ -65,6 +65,8 @@ const useStyles = makeStyles(() => ({
   title: {
     fontFamily: fonts.display,
     fontSize: 20,
+    fontWeight: 'inherit',
+    margin: 0,
     color: colors.text,
   },
   item: {
@@ -194,9 +196,23 @@ export const Cart = ({
       keepMounted
       open={Boolean(anchorEl)}
       onClose={handleClose}
+      PaperProps={{
+        role: 'dialog',
+        'aria-modal': true,
+        'aria-labelledby': 'gb-cart-title',
+      }}
+      MenuListProps={{
+        role: 'presentation',
+        // Replaces MUI Menu's handler, which closes the menu on every Tab and
+        // would make the buttons inside the cart unreachable by keyboard.
+        // Escape is still handled by the Popover's modal.
+        onKeyDown: () => {},
+      }}
     >
       <li role="presentation" className={classes.header}>
-        <span className={classes.title}>העגלה</span>
+        <h2 id="gb-cart-title" className={classes.title}>
+          העגלה
+        </h2>
         <IconButton aria-label="סגירת העגלה" onClick={handleClose} size="small">
           <CloseOutlined />
         </IconButton>
