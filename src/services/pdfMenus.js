@@ -1,6 +1,7 @@
 import roshHashana2026 from '../cmps/PdfViewerPopup/Menu_RoshHashana_2026.pdf';
 import roshHashanaPage1 from '../cmps/PdfMenuLock/pages/rosh-hashana-2026-1.jpg';
 import roshHashanaPage2 from '../cmps/PdfMenuLock/pages/rosh-hashana-2026-2.jpg';
+import { ROSH_HASHANA_2026_TEXT } from '../cmps/PdfMenuLock/pages/rosh-hashana-2026.text';
 
 /**
  * Menus that are presented as a PDF rather than as an orderable grid.
@@ -22,6 +23,8 @@ export const PDF_MENUS = {
     // page after the first on iPhone.
     pdf: roshHashana2026,
     pages: [roshHashanaPage1, roshHashanaPage2],
+    // The same pages as text, for screen readers (one entry per page image).
+    text: ROSH_HASHANA_2026_TEXT,
   },
 };
 

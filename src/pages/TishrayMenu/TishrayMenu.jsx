@@ -185,7 +185,8 @@ export const TishrayMenu = () => {
             </div>
           </div>
           <DialogContent>
-            <PdfMenuPages menu={MENU} />
+            {/* The dialog title is an h2, so the menu's categories are h3. */}
+            <PdfMenuPages menu={MENU} headingLevel={3} />
           </DialogContent>
           <DialogActions>
             <button type="button" className={classes.btn} onClick={close}>
