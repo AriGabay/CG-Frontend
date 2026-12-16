@@ -29,6 +29,8 @@ import { NotFound } from './pages/NotFound';
 import { NotEnable } from './pages/NotEnable';
 import { TishrayMenu } from './pages/TishrayMenu';
 import { SiteLockGate } from './cmps/PdfMenuLock';
+import { SkipLink, MAIN_CONTENT_ID } from './cmps/SkipLink/SkipLink';
+import { RouteFocus } from './cmps/RouteFocus/RouteFocus';
 const customTheme = getCustomTheme();
 
 const Loading = (props) => {
@@ -72,9 +74,11 @@ function App() {
               while one is switched on it takes the whole site over — see
               services/pdfMenus.js. The admin routes stay reachable. */}
           <SiteLockGate>
+          <SkipLink />
+          <RouteFocus />
           <PageViewTracker />
           <AppHeader />
-          <div className="App">
+          <div className="App" id={MAIN_CONTENT_ID} tabIndex={-1}>
             <Switch>
               <Route exact path="/">
                 <HomePage />

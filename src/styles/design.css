@@ -265,3 +265,44 @@ a:hover {
     display: none !important;
   }
 }
+
+/* Visually hidden, still read by screen readers. */
+.gb-sr-only {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Skip link: off-screen until keyboard focus, then top-right over the sticky
+   header (z-index 50). Colours mirror designTokens: greenDeep / white. */
+.gb-skip-link {
+  position: fixed;
+  top: 8px;
+  right: 8px;
+  z-index: 100;
+  padding: 10px 18px;
+  border-radius: 12px;
+  background: #546f55;
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+  transform: translateY(-200%);
+}
+.gb-skip-link:focus {
+  transform: none;
+  outline: 3px solid #43312a;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px #fff;
+}
+
+/* Programmatic focus targets (skip link / route change): no ring for mouse. */
+#main-content:focus:not(:focus-visible),
+[data-route-focus]:focus:not(:focus-visible) {
+  outline: none;
+}
