@@ -4,8 +4,6 @@ import { useDispatch } from 'react-redux';
 import { useHistory, useLocation } from 'react-router-dom';
 import CircularProgress from '@mui/material/CircularProgress';
 import { makeStyles } from '@mui/styles';
-import { getDay, setHours, setMinutes } from 'date-fns';
-import { utcToZonedTime } from 'date-fns-tz';
 import _ from 'lodash';
 
 import BasicModal from '../../cmps/BasicModal/BasicModal';
@@ -13,6 +11,10 @@ import { ProductCard } from '../../cmps/design/ProductCard';
 import { QuickAddModal } from '../../cmps/design/QuickAddModal';
 import { useCatalog } from '../../hooks/useCatalog';
 import { isMenuEnableService } from '../../services/isMenuEnableService';
+import {
+  isWeekendLockCancelled,
+  isWeekendLockWindow,
+} from '../../services/weekendLock';
 import {
   MENU_LABEL,
   categoriesPresent,
@@ -241,6 +243,9 @@ export const Menu = ({ menuType }) => {
 
   const { products, loading, error } = useCatalog();
   const [menuEnables, setMenuEnables] = useState({});
+  // The weekend lock waits for the settings, so an admin who cancelled it does
+  // not see it flash. A failed call still shows it, as it did before.
+  const [menuEnablesSettled, setMenuEnablesSettled] = useState(false);
   const [query, setQuery] = useState('');
   const [activeCat, setActiveCat] = useState(null);
   const [quickAddProduct, setQuickAddProduct] = useState(null);
@@ -260,12 +265,14 @@ export const Menu = ({ menuType }) => {
           map[menu.menuType] = menu.enable;
         });
         setMenuEnables(map);
+        setMenuEnablesSettled(true);
         if (!map[menuType]) history.push('/notEnable');
       })
       .catch((err) => {
         // Fail open: a flaky settings call should not lock customers out of a
         // menu that is actually open.
         console.error('Error fetching menu enables:', err);
+        if (alive) setMenuEnablesSettled(true);
       });
     return () => {
       alive = false;
@@ -291,37 +298,8 @@ export const Menu = ({ menuType }) => {
   }, [location.search]);
 
   // ---- ordering window ---------------------------------------------------
-  // Thursday 18:00 -> Saturday 05:00 Asia/Jerusalem the shop takes no orders.
-  const isTimeAfter = (date, hours, minutes) => {
-    const targetTime = setMinutes(setHours(date, hours), minutes);
-    return date >= targetTime;
-  };
-
-  const isTimeBefore = (date, hours, minutes) => {
-    const targetTime = setMinutes(setHours(date, hours), minutes);
-    return date < targetTime;
-  };
-
-  const isThursdayAndTime = () => {
-    const now = new Date();
-    const timeZone = 'Asia/Jerusalem';
-    const nowInIsrael = utcToZonedTime(now, timeZone);
-    const day = getDay(nowInIsrael);
-
-    if (day === 4 && isTimeAfter(nowInIsrael, 18, 0)) {
-      return true;
-    }
-
-    if (day >= 5) {
-      return true;
-    }
-
-    if (day === 0 && isTimeBefore(nowInIsrael, 5, 0)) {
-      return true;
-    }
-
-    return false;
-  };
+  // Thursday 18:00 -> Sunday 05:00 Asia/Jerusalem the shop takes no orders,
+  // unless the admin cancelled the lock (services/weekendLock).
 
   // ---- data --------------------------------------------------------------
   const menuProducts = useMemo(
@@ -556,19 +534,21 @@ export const Menu = ({ menuType }) => {
         />
       )}
 
-      {isThursdayAndTime() && (
-        <BasicModal
-          contnentLineOne={`האתר סגור להזמנות חדשות, עד יום שבת בשעה 8:00.`}
-          contnentLineTow={`הקייטרינג פתוח בימי שישי מהשעה 7:00 עד 14:00.
+      {menuEnablesSettled &&
+        !isWeekendLockCancelled(menuEnables) &&
+        isWeekendLockWindow() && (
+          <BasicModal
+            contnentLineOne={`האתר סגור להזמנות חדשות, עד יום שבת בשעה 8:00.`}
+            contnentLineTow={`הקייטרינג פתוח בימי שישי מהשעה 7:00 עד 14:00.
               מספר טלפון לפרטים 04-6734949
               `}
-          lockScreen={true}
-          type="pesach"
-          withCloseBtn={
-            menuEnables['withCloseBtn'] ? menuEnables['withCloseBtn'] : false
-          }
-        />
-      )}
+            lockScreen={true}
+            type="pesach"
+            withCloseBtn={
+              menuEnables['withCloseBtn'] ? menuEnables['withCloseBtn'] : false
+            }
+          />
+        )}
     </main>
   );
 };

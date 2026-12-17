@@ -3,8 +3,6 @@ import { Helmet } from 'react-helmet';
 import { Link, useHistory } from 'react-router-dom';
 import { makeStyles } from '@mui/styles';
 import CircularProgress from '@mui/material/CircularProgress';
-import { getDay, setHours, setMinutes } from 'date-fns';
-import { utcToZonedTime } from 'date-fns-tz';
 
 import BasicModal from '../../cmps/BasicModal/BasicModal';
 import { ImageCloud } from '../../cmps/ImageCloud/ImageCloud';
@@ -13,6 +11,10 @@ import { QuickAddModal } from '../../cmps/design/QuickAddModal';
 import { HolidayWelcomeModal } from '../../cmps/HolidayWelcomeModal';
 import { useCatalog } from '../../hooks/useCatalog';
 import { isMenuEnableService } from '../../services/isMenuEnableService';
+import {
+  isWeekendLockCancelled,
+  isWeekendLockWindow,
+} from '../../services/weekendLock';
 import {
   categoriesPresent,
   filterByMenu,
@@ -705,6 +707,9 @@ export const HomePage = () => {
 
   const [menuEnables, setMenuEnables] = useState({});
   const [isMenuEnablesLoaded, setIsMenuEnablesLoaded] = useState(false);
+  // Set however the settings call ends. The weekend lock waits for it, so an
+  // admin who cancelled it does not see it flash; a failed call still shows it.
+  const [menuEnablesSettled, setMenuEnablesSettled] = useState(false);
   const [quickAddProduct, setQuickAddProduct] = useState(null);
 
   // getAllMenuEnables re-throws on failure; swallow it here so a flaky API
@@ -722,28 +727,14 @@ export const HomePage = () => {
       setIsMenuEnablesLoaded(true);
     } catch (err) {
       console.error('failed to load menu enables', err);
+    } finally {
+      setMenuEnablesSettled(true);
     }
   }, []);
 
   useEffect(() => {
     checkMenuEnables();
   }, [checkMenuEnables]);
-
-  /* ---------- the site-closed notices, preserved from the old page ---------- */
-  const isTimeAfter = (date, hours, minutes) =>
-    date >= setMinutes(setHours(date, hours), minutes);
-
-  const isTimeBefore = (date, hours, minutes) =>
-    date < setMinutes(setHours(date, hours), minutes);
-
-  const isThursdayAndTime = () => {
-    const nowInIsrael = utcToZonedTime(new Date(), 'Asia/Jerusalem');
-    const day = getDay(nowInIsrael);
-    if (day === 4 && isTimeAfter(nowInIsrael, 18, 0)) return true;
-    if (day >= 5) return true;
-    if (day === 0 && isTimeBefore(nowInIsrael, 5, 0)) return true;
-    return false;
-  };
 
   /* ---------------------------- derived data ---------------------------- */
   const weekendProducts = useMemo(
@@ -1191,19 +1182,21 @@ export const HomePage = () => {
           }
         />
       )}
-      {isThursdayAndTime() && (
-        <BasicModal
-          contnentLineOne={'האתר סגור להזמנות חדשות, עד יום שבת בשעה 8:00.'}
-          contnentLineTow={`הקייטרינג פתוח בימי שישי מהשעה 7:00 עד 14:00.
+      {menuEnablesSettled &&
+        !isWeekendLockCancelled(menuEnables) &&
+        isWeekendLockWindow() && (
+          <BasicModal
+            contnentLineOne={'האתר סגור להזמנות חדשות, עד יום שבת בשעה 8:00.'}
+            contnentLineTow={`הקייטרינג פתוח בימי שישי מהשעה 7:00 עד 14:00.
               מספר טלפון לפרטים ${PHONE}
               `}
-          lockScreen={true}
-          type="pesach"
-          withCloseBtn={
-            menuEnables['withCloseBtn'] ? menuEnables['withCloseBtn'] : false
-          }
-        />
-      )}
+            lockScreen={true}
+            type="pesach"
+            withCloseBtn={
+              menuEnables['withCloseBtn'] ? menuEnables['withCloseBtn'] : false
+            }
+          />
+        )}
 
       <QuickAddModal
         product={quickAddProduct}
