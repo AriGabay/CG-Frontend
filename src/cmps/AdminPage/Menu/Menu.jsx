@@ -2,6 +2,7 @@ import Grid from '@mui/material/Grid';
 import Typography from '@mui/material/Typography';
 import Controls from '../../Controls/Controls';
 import { isMenuEnableService } from '../../../services/isMenuEnableService';
+import { WEEKEND_LOCK_OFF_FLAG } from '../../../services/weekendLock';
 import React, { useEffect } from 'react';
 import { makeStyles } from '@mui/styles';
 import { useState } from 'react';
@@ -27,6 +28,7 @@ export const Menu = () => {
   const [isTishray, setIsTishray] = useState(null);
   const [isMessageHomePage, setIsMessageHomePage] = useState(null);
   const [isWithCloseBtn, setIsWithCloseBtn] = useState(null);
+  const [isWeekendLockOff, setIsWeekendLockOff] = useState(null);
 
   const getAllMenus = async () => {
     const menusDb = await isMenuEnableService.getAllMenus();
@@ -48,6 +50,8 @@ export const Menu = () => {
       setIsMessageHomePage(menu.value);
     } else if (menu.name === 'withCloseBtn') {
       setIsWithCloseBtn(menu.value);
+    } else if (menu.name === WEEKEND_LOCK_OFF_FLAG) {
+      setIsWeekendLockOff(menu.value);
     }
   };
   const updateMenu = async () => {
@@ -81,6 +85,12 @@ export const Menu = () => {
         enable: isWithCloseBtn,
       });
     }
+    if (typeof isWeekendLockOff === 'boolean') {
+      await isMenuEnableService.setMenuEnable({
+        menuType: WEEKEND_LOCK_OFF_FLAG,
+        enable: isWeekendLockOff,
+      });
+    }
   };
 
   return (
@@ -97,19 +107,35 @@ export const Menu = () => {
           <Typography>
             message_home_page - הפעלת הודעה נעילת אתר חגי תשרי
           </Typography>
+          <Typography>
+            ביטול נעילת סוף שבוע - כשמסומן, האתר לא ננעל להזמנות בין חמישי 18:00
+            לראשון 05:00, עד שמבטלים את הסימון
+          </Typography>
           <br />
-          {menus.map((menu) => {
-            return (
-              <div key={menu.id}>
-                <Controls.Checkbox
-                  name={menu.menuType}
-                  value={!!menu.enable}
-                  label={menu.menuType}
-                  onChange={(event) => changeMenu(event.target)}
-                ></Controls.Checkbox>
-              </div>
-            );
-          })}
+          <div>
+            <Controls.Checkbox
+              name={WEEKEND_LOCK_OFF_FLAG}
+              value={menus.some(
+                (menu) => menu.menuType === WEEKEND_LOCK_OFF_FLAG && menu.enable
+              )}
+              label="ביטול נעילת סוף שבוע"
+              onChange={(event) => changeMenu(event.target)}
+            ></Controls.Checkbox>
+          </div>
+          {menus
+            .filter((menu) => menu.menuType !== WEEKEND_LOCK_OFF_FLAG)
+            .map((menu) => {
+              return (
+                <div key={menu.id}>
+                  <Controls.Checkbox
+                    name={menu.menuType}
+                    value={!!menu.enable}
+                    label={menu.menuType}
+                    onChange={(event) => changeMenu(event.target)}
+                  ></Controls.Checkbox>
+                </div>
+              );
+            })}
           <Controls.Button
             text={'עדכן'}
             onClick={() => updateMenu()}
