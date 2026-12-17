@@ -17,6 +17,10 @@ jest.mock('../../../../services/ordersService', () => ({
   ordersService: { countOrdersForDate: jest.fn() },
 }));
 
+// Each test drives the MUI calendar through several renders and takes 4-8s,
+// so jest's 5s default failed them whenever the machine was busy.
+jest.setTimeout(20000);
+
 // Dates are derived from the real clock rather than a frozen one: faking time
 // stalls waitFor's polling, and "a Friday a few weeks out" is all these tests
 // need to stay deterministic whenever they are run.
